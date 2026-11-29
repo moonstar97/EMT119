@@ -87,9 +87,7 @@ function fieldHTML(f) {
         `</tbody></table></div><span class="hint">빨간 칸 = 성인 기준 주의 범위 (학습 참고용, 연령·상황에 따라 다름)</span>`; break;
     case 'ktasHelper':
       c = `<div class="ktashelp"><button type="button" class="btn primary" id="btnKtas">🧭 Pre-KTAS 단계 찾기</button>
-           <div class="ktassum" id="ktasSum" aria-live="polite"></div>
-           <input type="hidden" data-f="ktasAge"><input type="hidden" data-f="ktasSymptom"><input type="hidden" data-f="ktasReason"></div>
-           <span class="hint">주증상과 해당 기준을 고르면 LEVEL을 찾아 줍니다. 아래에서 LEVEL을 직접 골라도 됩니다. (근거: 한국형 응급환자 분류도구 KTAS 2021 ver1.6)</span>`; break;
+           <input type="hidden" data-f="ktasAge"><input type="hidden" data-f="ktasSymptom"><input type="hidden" data-f="ktasReason"></div>`; break;
     case 'signature':
       c = `<div class="sigbox"><canvas id="sigCanvas" aria-label="인계자 서명 영역. 손가락이나 펜으로 서명하세요"></canvas><span class="sigph" id="sigPh">여기에 서명하세요</span></div>
            <div class="sigbar"><button type="button" class="nowbtn wide" id="btnSigClear">서명 지우기</button></div>`; break;
@@ -204,10 +202,6 @@ function refresh() {
   // 주민번호 숫자만
   ['rrnFront', 'rrnSex'].forEach(k => { const el = $('#f_' + k); if (/\D/.test(el.value)) el.value = el.value.replace(/\D/g, ''); });
   $('#sigPh').hidden = !!(sig && sig.value);
-  // Pre-KTAS 도우미 결과 요약
-  $('#ktasSum').innerHTML = d.ktasSymptom
-    ? `<b>${esc(d.ktasAge || '')} · ${esc(d.ktasSymptom)}</b><br>근거: ${esc(d.ktasReason || '')}`
-    : '도우미를 쓰지 않았습니다.';
   updateDots(d);
   $('#subTitle').textContent = [d.studentName, d.ptName, d.chiefComplaint].filter(Boolean).join(' · ').slice(0, 60) || '새 일지';
   return d;
