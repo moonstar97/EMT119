@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d12">
+<title>119 구급활동일지 · 교육 실습용</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="구급활동일지">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/sheet.css">
+</head>
+<body>
+
+<div id="app">
+  <header class="topbar">
+    <div class="titlebar">
+      <div class="logo" aria-hidden="true">119</div>
+      <div class="titles">
+        <h1>구급활동일지 <span class="badge">교육 실습용</span></h1>
+        <div class="sub" id="subTitle">새 일지</div>
+      </div>
+      <span class="savestate" id="saveState" aria-live="polite"></span>
+      <button class="iconbtn install" id="btnInstall" type="button" hidden>📲 앱 설치</button>
+      <button class="iconbtn" id="btnTheme" type="button" aria-label="화면 테마 전환">☀ 라이트</button>
+      <button class="iconbtn" id="btnList" type="button" aria-haspopup="dialog">목록 <span class="cnt" id="recCount"></span></button>
+      <button class="iconbtn primary" id="btnPreview" type="button" aria-haspopup="dialog">🖨 미리보기 &amp; A4 인쇄/PDF</button>
+    </div>
+    <nav class="steps" id="stepTabs" aria-label="작성 단계"></nav>
+    <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+  </header>
+
+  <main>
+    <form id="form" autocomplete="off" novalidate onsubmit="return false"></form>
+  </main>
+
+  <footer class="bottombar">
+    <div class="inner">
+      <button class="btn" id="btnPrev" type="button">◀ 이전</button>
+      <button class="btn" id="btnSave" type="button">💾 저장</button>
+      <button class="btn primary grow" id="btnNext" type="button">다음 ▶</button>
+    </div>
+  </footer>
+</div>
+
+<!-- 저장 목록 -->
+<dialog id="listDlg" aria-labelledby="listTitle">
+  <div class="dhead">
+    <h2 id="listTitle">저장된 구급활동일지</h2>
+    <button class="iconbtn" type="button" id="btnCloseList">닫기 ✕</button>
+  </div>
+  <div class="dbody">
+    <div class="actions">
+      <button class="btn primary" type="button" id="btnNew">＋ 새 일지</button>
+      <button class="btn" type="button" id="btnSample">예시 사례 불러오기</button>
+      <button class="btn" type="button" id="btnExportOne">⬇ 현재 일지 JSON 제출</button>
+      <button class="btn" type="button" id="btnExportAll">⬇ 전체 JSON 백업</button>
+      <button class="btn" type="button" id="btnExportCsv">⬇ 전체 CSV (엑셀)</button>
+      <button class="btn" type="button" id="btnImport">⬆ JSON 가져오기</button>
+      <input type="file" id="importFile" accept=".json,application/json" multiple hidden>
+    </div>
+    <p class="hint">기록은 이 기기의 브라우저(localStorage)에만 저장됩니다. 브라우저 데이터를 지우면 사라지니 JSON으로 백업하세요. 교수자는 학생들의 JSON 파일을 여러 개 한꺼번에 가져올 수 있습니다.</p>
+    <ul class="reclist" id="recList"></ul>
+  </div>
+</dialog>
+
+<!-- 미리보기 -->
+<dialog id="previewDlg" class="preview" aria-labelledby="pvTitle">
+  <div class="dhead">
+    <h2 id="pvTitle">미리보기 · A4 구급활동일지</h2>
+    <button class="iconbtn" type="button" id="pvSave">💾 저장</button>
+    <button class="iconbtn primary" type="button" id="pvPrint">🖨 인쇄 / PDF 저장</button>
+    <button class="iconbtn" type="button" id="pvClose">닫기 ✕</button>
+  </div>
+  <div class="dbody">
+    <div id="pvIssues"></div>
+    <p class="hint">PDF로 제출하려면 인쇄 창의 대상에서 「PDF로 저장」을 고르세요. 용지 A4, 배율 기본값을 권장합니다.</p>
+    <div class="pvsheet" id="pvSheet"></div>
+  </div>
+</dialog>
+
+<!-- 앱 설치 안내 -->
+<dialog id="installDlg" aria-labelledby="instTitle">
+  <div class="dhead">
+    <h2 id="instTitle">앱으로 설치하기</h2>
+    <button class="iconbtn" type="button" id="btnCloseInstall">닫기 ✕</button>
+  </div>
+  <div class="dbody install-guide">
+    <p>설치하면 홈 화면이나 바탕화면에 <b>구급활동일지 아이콘</b>이 생기고, 주소창 없이 앱처럼 전체 화면으로 열립니다. 한 번 연 뒤에는 인터넷이 없어도 실행됩니다.</p>
+    <div class="notice" id="instFile" hidden><strong>지금은 설치할 수 없는 방식으로 열려 있습니다</strong>
+      파일을 더블클릭해서 연 경우에는 설치가 되지 않습니다. 웹 주소(https://…)로 접속한 뒤 다시 시도하세요.</div>
+    <details id="instIOS"><summary>iPhone · iPad (Safari)</summary>
+      <ol><li>Safari로 앱 주소를 엽니다.</li><li>아래쪽(아이패드는 위쪽)의 <b>공유 버튼 ⬆︎</b>을 누릅니다.</li>
+      <li><b>홈 화면에 추가</b>를 누르고 <b>추가</b>를 누릅니다.</li></ol></details>
+    <details id="instAndroid"><summary>Android 휴대폰 · 태블릿 (Chrome / 삼성 인터넷)</summary>
+      <ol><li>Chrome으로 앱 주소를 엽니다.</li><li>오른쪽 위 <b>⋮ 메뉴</b>를 누릅니다.</li>
+      <li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누릅니다.</li>
+      <li>삼성 인터넷은 아래 <b>≡ 메뉴 → 현재 페이지 추가 → 홈 화면</b>을 누릅니다.</li></ol></details>
+    <details id="instPC"><summary>Windows · Mac 컴퓨터 (Chrome / Edge)</summary>
+      <ol><li>주소창 오른쪽 끝의 <b>설치 아이콘(⊕ 또는 모니터 모양)</b>을 누릅니다.</li>
+      <li>보이지 않으면 <b>⋮ 메뉴 → 앱 → 이 사이트를 앱으로 설치</b> (Edge는 <b>… → 앱 → 이 사이트를 앱으로 설치</b>)를 누릅니다.</li>
+      <li>설치 후 시작 메뉴와 바탕화면에서 바로 열 수 있습니다.</li></ol></details>
+  </div>
+</dialog>
+
+<div id="printHost" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/schema.js"></script>
+<script src="js/signature.js"></script>
+<script src="js/sheet.js"></script>
+<script src="js/app.js"></script>
+<script src="js/install.js"></script>
+</body>
+</html>

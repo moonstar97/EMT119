@@ -1,0 +1,57 @@
+/* A4 구급활동일지 표 양식 — 화면 미리보기 · 인쇄 공통 */
+.sheet {
+  width: 210mm; min-height: 297mm; padding: 8mm 9mm 6mm; background: #fff; color: #000;
+  font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 7.9pt; line-height: 1.3;
+  box-shadow: 0 4px 24px rgba(0,0,0,.35); flex: none;
+}
+.sheet * { color: #000; }
+.sh-top { position: relative; margin-bottom: 2mm; }
+.sh-form { font-size: 7.5pt; }
+.sheet h1 { text-align: center; font-size: 15pt; letter-spacing: 6px; margin: 0 0 1.5mm; font-weight: 900; }
+.sheet table { border-collapse: collapse; width: 100%; }
+.sh-meta th, .sh-meta td, .sh > tbody > tr > th, .sh > tbody > tr > td, .sh tr > th.sec, .sh tr > td { border: 1px solid #000; }
+.sh-meta th { background: #e9e9e9; width: 12%; padding: 1.2mm; font-weight: 800; }
+.sh-meta td { padding: 1.2mm 2mm; }
+.sh { margin-top: -1px; }
+.sh th.sec { background: #e9e9e9; font-weight: 900; text-align: center; vertical-align: middle; font-size: 9pt; letter-spacing: 1px; }
+.sh td { padding: .9mm 1.8mm; vertical-align: top; }
+.sh td > div { margin-top: .4mm; }
+.sh td.pre { white-space: pre-wrap; height: 22mm; font-size: 7.6pt; line-height: 1.25; column-count: 2; column-gap: 5mm; column-rule: 1px dotted #999; }
+table.in { border: none; margin: -.9mm -1.8mm; width: calc(100% + 3.6mm); }
+table.in th, table.in td { border: none; border-right: 1px solid #000; padding: .7mm 1.3mm; font-size: 7.9pt; }
+table.in tr + tr th, table.in tr + tr td { border-top: 1px solid #000; }
+table.in th:last-child, table.in td:last-child { border-right: none; }
+table.in th { background: #f2f2f2; font-weight: 800; white-space: nowrap; }
+table.times th, table.times td { text-align: center; width: 11.5%; white-space: nowrap; }
+table.times th:first-child, table.times td:first-child { width: 19.5%; }
+table.times td { height: 5mm; font-size: 9pt; font-weight: 700; }
+table.vit th, table.vit td { text-align: center; }
+table.vit td { height: 4.6mm; font-weight: 700; font-size: 8.6pt; }
+table.vit td.abn { text-decoration: underline; font-weight: 900; }
+table.vit small { font-weight: 500; font-size: 6.8pt; }
+.lb { display: inline-block; font-weight: 900; margin-right: 1.5mm; }
+.lb::after { content: " :"; font-weight: 400; }
+.bx { display: inline-block; margin-right: 2.2mm; white-space: nowrap; }
+.bx.on { font-weight: 900; }
+.sp { display: inline-block; width: 4mm; }
+.blank { display: inline-block; min-width: 60mm; border-bottom: 1px dotted #555; height: 1em; }
+.cc { margin-top: 1mm; }
+.sh.sign { margin-top: 2mm; }
+.sh.sign th { background: #e9e9e9; border: 1px solid #000; padding: 1.2mm; font-size: 8.2pt; }
+.sh.sign th .bx { margin-right: 1mm; font-weight: 700; }
+.sh.sign td { border: 1px solid #000; text-align: center; height: 13mm; vertical-align: middle; font-size: 9.5pt; font-weight: 700; }
+.sh.sign td.sigcell { width: 26%; padding: .5mm; }
+.sigcell img { max-width: 100%; max-height: 12mm; display: block; margin: 0 auto; }
+.sh-foot { font-size: 7.2pt; margin: 2mm 0 0; }
+
+#printHost { display: none; }
+
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body { background: #fff !important; }
+  body > *:not(#printHost) { display: none !important; }
+  #printHost { display: block !important; }
+  .sheet { box-shadow: none; width: 210mm; min-height: auto; zoom: 1 !important; }
+  .sheet, .sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sh tr, .sh-meta { break-inside: avoid; }
+}
