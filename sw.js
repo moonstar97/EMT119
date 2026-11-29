@@ -1,7 +1,7 @@
 /* 오프라인 실행용 서비스 워커
    인터넷이 되면 항상 최신 파일을 받고, 안 되면 저장해 둔 파일로 실행합니다.
    파일을 새로 추가하면 FILES 목록에 넣고 VERSION 숫자를 올려 주세요. */
-const VERSION = 'ems119-v4';
+const VERSION = 'ems119-v5';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './css/app.css', './css/sheet.css',
@@ -10,7 +10,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -21,12 +21,13 @@ self.addEventListener('activate', e => {
   );
 });
 
-/* 네트워크 우선, 실패하면(오프라인) 저장된 파일 사용 */
+/* 네트워크 우선, 실패하면(오프라인) 저장된 파일 사용
+   cache: 'no-cache' — 브라우저에 남은 옛 파일 대신 항상 서버에 새 버전이 있는지 확인 (GitHub Pages는 10분 캐시) */
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' })
       .then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
         return res;
