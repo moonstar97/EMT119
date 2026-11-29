@@ -13,6 +13,8 @@ window.EMS = window.EMS || {};
     ).join('') + (extra ? ` <u>${esc(extra)}</u>` : '');
   }
   const v = x => esc(x || '');
+  const has = (d, k, x) => EMS.has(d, k, x);
+  const isEmptyArr = a => !Array.isArray(a) || !a.length;
   const line = x => x ? esc(x) : '<span class="blank"></span>';
 
   function gcsText(d) {
@@ -69,21 +71,30 @@ window.EMS = window.EMS || {};
         <span class="sp"></span><b class="lb">동공</b>좌 ${v(d.pupilLSize) || '&nbsp;&nbsp;'}mm ${v(d.pupilLRef)} / 우 ${v(d.pupilRSize) || '&nbsp;&nbsp;'}mm ${v(d.pupilRRef)}</td></tr>
     <tr><td><table class="in vit"><tr><th>구분</th>${EMS.VITALS.map(c => `<th>${c.t}${c.u ? `<br><small>${c.u}</small>` : ''}</th>`).join('')}</tr>
         <tr><th>1차</th>${vit(1)}</tr><tr><th>2차</th>${vit(2)}</tr></table></td></tr>
-    <tr><td><b class="lb">Pre-KTAS</b>${boxes(O.ktas, d.ktas)} <span class="sp"></span><b class="lb">중증도</b>${boxes(O.triage, d.triage)}</td></tr>
+    <tr><td><b class="lb">환자분류</b>${O.ktas.map(n => boxes([`LEVEL ${n}`], d.ktas === n ? `LEVEL ${n}` : '')).join(' ')} (${boxes(['사망추정'], d.ktasDead ? '사망추정' : '')})
+        ${d.ktasSymptom ? `<div class="kt"><b class="lb">Pre-KTAS 근거</b>${v(d.ktasAge)} · ${v(d.ktasSymptom)} — ${v(d.ktasReason)}</div>` : ''}</td></tr>
 
-    <tr><th rowspan="4" class="sec">응급<br>처치</th>
-      <td><b class="lb">기도확보</b>${boxes(O.airway, d.txAirway)}</td></tr>
-    <tr><td><b class="lb">산소투여</b>${boxes(O.o2, d.txO2)} ( ${v(d.txO2Flow) || '&nbsp;&nbsp;&nbsp;'} L/min )
-        <span class="sp"></span><b class="lb">CPR</b>${boxes(O.cpr, d.txCpr)} 제세동 ${v(d.txAedShocks) || '&nbsp;&nbsp;'}회</td></tr>
-    <tr><td><b class="lb">순환</b>${boxes(O.circ, d.txCirc)} 수액: ${v(d.txFluid)} ${v(d.txFluidEtc)}
-        <span class="sp"></span><b class="lb">고정</b>${boxes(O.fix, d.txFix)}
-        <span class="sp"></span><b class="lb">상처</b>${boxes(O.wound, d.txWound)}
-        <span class="sp"></span><b class="lb">기타</b>${boxes(O.etc, d.txEtc)}</td></tr>
-    <tr><td><b class="lb">세부</b>${line(d.txNote)}</td></tr>
+    <tr><th rowspan="6" class="sec">응급<br>처치</th>
+      <td><b class="lb">■ 기도확보</b>${boxes(O.airway, d.txAirway, d.txAirwayNote)}</td></tr>
+    <tr><td><b class="lb">■ 산소투여</b>${v(d.txO2Flow) || '&nbsp;&nbsp;&nbsp;'} L/min (${boxes(O.o2, d.txO2, has(d, 'txO2', '기타') ? d.txO2Etc : '')})</td></tr>
+    <tr><td><b class="lb">■ CPR</b>(${boxes(O.cpr, d.txCpr)}) <span class="sp"></span>${boxes(['ECG'], d.txEcg ? 'ECG' : '')}
+        <span class="sp"></span><b class="lb">■ AED</b>(${boxes(O.aed, d.txAed)})${has(d, 'txAed', 'Shock') ? ` ${v(d.txAedShocks) || '&nbsp;&nbsp;'}회` : ''}
+        <span class="sp"></span>${boxes(['기타'], d.txCprEtc ? '기타' : '', d.txCprEtc)}</td></tr>
+    <tr><td><b class="lb">■ 순환보조</b>(${boxes(['정맥로 확보'], d.txCirc)} ${boxes(['수액공급'], d.txCirc)} ${v(d.txFluid)} ${v(d.txFluidCc) || '&nbsp;&nbsp;&nbsp;'}cc) ${boxes(['약물투여'], d.txCirc, d.txDrug)}
+        <span class="sp"></span><b class="lb">■ 고정</b>(${boxes(O.fix, d.txFix)})</td></tr>
+    <tr><td><b class="lb">■ 상처처치</b>(${boxes(O.wound, d.txWound)}) <span class="sp"></span>${boxes(['분만'], d.txBirth ? '분만' : '')}(출산 시간 ${v(d.txBirthTime) || '&nbsp;&nbsp;:&nbsp;&nbsp;'})
+        <span class="sp"></span>${boxes(['보온'], (d.txWarm || []).length ? '보온' : '')}(${boxes(O.warm, d.txWarm)})
+        ${d.txEtc ? `<span class="sp"></span><b class="lb">그 밖의 처치</b>${v(d.txEtc)}` : ''}</td></tr>
+    <tr><td><b class="lb">처치 기록</b>${line(d.txNote)}</td></tr>
 
-    <tr><th class="sec">의료<br>지도</th>
-      <td>${boxes(['요청', '미요청'], d.md)} <span class="sp"></span><b class="lb">지도 의사</b>${v(d.mdDoctor)} <span class="sp"></span><b class="lb">병원</b>${v(d.mdHospital)}
-        <div><b class="lb">지도 내용</b>${line(d.mdContent)}</div></td></tr>
+    <tr><th rowspan="3" class="sec">의료<br>지도</th>
+      <td><b class="lb">의료지도</b>${boxes(['연결', '미연결'], d.md)} <span class="sp"></span><b class="lb">요청시간</b>${v(d.mdTime) || '&nbsp;&nbsp;:&nbsp;&nbsp;'}
+        <span class="sp"></span><b class="lb">요청방법</b>${boxes(O.mdMethod, d.mdMethod)}</td></tr>
+    <tr><td><b class="lb">의료지도 기관</b>${boxes(O.mdOrg, d.mdOrg)} ${v(d.mdHospital)} <span class="sp"></span><b class="lb">의료지도 의사</b>${v(d.mdDoctor)}</td></tr>
+    <tr><td><b class="lb">지도 내용</b>${boxes(['응급처치'], isEmptyArr(d.mdTx) ? '' : '응급처치')}: ${boxes(O.mdTx, d.mdTx)}
+        <div><span class="ind"></span>${boxes(['약물투여'], isEmptyArr(d.mdDrug) ? '' : '약물투여')}: ${boxes(O.mdDrug, d.mdDrug)}</div>
+        <div><span class="ind"></span>${boxes(O.mdOther, d.mdOther)}</div>
+        ${d.mdContent ? `<div><b class="lb">상세</b>${v(d.mdContent)}</div>` : ''}</td></tr>
 
     <tr><th class="sec">평가<br>소견</th><td class="pre">${v(d.impression)}</td></tr>
 

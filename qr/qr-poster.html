@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>구급활동일지 앱 QR 안내문</title>
+<style>
+  @page { size: A4; margin: 15mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color: #111; background: #eee; }
+  .page { width: 210mm; min-height: 297mm; margin: 10mm auto; padding: 16mm 16mm; background: #fff; text-align: center; }
+  .logo { display: inline-block; background: #c4141c; color: #fff; font-weight: 800; font-size: 22pt; padding: 4mm 7mm; border-radius: 4mm; }
+  h1 { font-size: 26pt; margin: 6mm 0 2mm; }
+  .sub { font-size: 14pt; color: #333; margin: 0 0 5mm; }
+  .qr { display: inline-block; border: 1.5mm solid #c4141c; border-radius: 5mm; padding: 2mm; line-height: 0; }
+  .qr svg { width: 108mm; height: 108mm; }
+  .scan { display: inline-block; margin: 4mm 0 6mm; font-size: 15pt; font-weight: 700; background: #c4141c; color: #fff; padding: 2.5mm 7mm; border-radius: 10mm; }
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; text-align: left; }
+  .box { border: 0.4mm solid #bbb; border-radius: 3mm; padding: 4mm 5mm; font-size: 11.5pt; line-height: 1.55; }
+  .box h2 { font-size: 13pt; margin: 0 0 2mm; color: #c4141c; }
+  .box ol { margin: 0; padding-left: 5mm; }
+  .note { margin-top: 5mm; font-size: 10.5pt; color: #444; line-height: 1.6; }
+  .printbtn { position: fixed; top: 12px; right: 12px; font-size: 16px; padding: 12px 18px; border: 0; border-radius: 8px; background: #c4141c; color: #fff; cursor: pointer; }
+  @media print {
+    body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { margin: 0; width: auto; min-height: auto; padding: 0; }
+    .printbtn { display: none; }
+  }
+</style>
+</head>
+<body>
+<button class="printbtn" onclick="window.print()">🖨 인쇄</button>
+<div class="page">
+  <div class="logo">119</div>
+  <h1>구급활동일지 실습 앱</h1>
+  <p class="sub">휴대폰 카메라로 아래 QR코드를 비추면 앱이 열립니다</p>
+  <div class="qr" role="img" aria-label="구급활동일지 앱 QR코드"><svg viewBox="0 0 450 450" width="450" height="450" class="segno" shape-rendering="crispEdges"><g transform="scale(10)"><path fill="#fff" d="M0 0h45v45h-45z"/><path class="qrline" stroke="#000" d="M4 4.5h7m3 0h4m4 0h1m1 0h5m1 0h1m1 0h1m1 0h7m-37 1h1m5 0h1m4 0h2m4 0h1m1 0h2m2 0h1m4 0h1m1 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h1m4 0h1m2 0h1m2 0h2m3 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h8m1 0h1m1 0h1m3 0h2m3 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m3 0h1m1 0h1m1 0h3m1 0h1m2 0h1m2 0h1m1 0h1m3 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m2 0h1m1 0h1m2 0h2m1 0h1m3 0h1m1 0h2m5 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-28 1h2m1 0h1m3 0h5m1 0h2m1 0h1m1 0h2m-26 1h2m1 0h2m1 0h2m3 0h1m1 0h4m1 0h1m2 0h2m2 0h1m4 0h2m-35 1h2m3 0h1m2 0h1m2 0h2m1 0h3m6 0h3m4 0h1m1 0h1m1 0h1m-35 1h1m1 0h2m1 0h2m1 0h1m2 0h1m3 0h3m2 0h1m1 0h1m1 0h2m3 0h2m1 0h1m3 0h1m-33 1h1m2 0h2m1 0h5m1 0h1m2 0h3m4 0h2m1 0h2m3 0h3m-35 1h1m2 0h2m2 0h2m1 0h2m3 0h3m2 0h1m1 0h1m3 0h1m1 0h2m4 0h1m-35 1h3m5 0h1m3 0h3m2 0h1m1 0h2m3 0h2m1 0h1m1 0h2m1 0h1m-35 1h1m3 0h6m1 0h3m1 0h2m2 0h1m1 0h4m1 0h2m2 0h7m-37 1h1m1 0h1m4 0h1m1 0h1m1 0h4m2 0h1m2 0h3m3 0h2m1 0h2m1 0h4m-35 1h2m1 0h6m4 0h1m1 0h2m2 0h1m4 0h1m2 0h1m1 0h1m3 0h1m-35 1h1m2 0h3m1 0h1m3 0h2m1 0h1m2 0h1m1 0h3m2 0h1m2 0h2m2 0h1m1 0h1m1 0h1m-35 1h3m2 0h1m3 0h5m1 0h3m1 0h3m2 0h1m1 0h1m3 0h3m2 0h1m-34 1h1m5 0h2m1 0h1m1 0h1m6 0h1m2 0h2m6 0h2m2 0h1m-35 1h3m1 0h1m1 0h4m2 0h1m1 0h1m2 0h4m2 0h2m1 0h3m1 0h1m2 0h2m-37 1h3m1 0h1m4 0h1m3 0h4m2 0h1m4 0h5m2 0h2m2 0h1m-31 1h4m2 0h1m1 0h1m1 0h1m1 0h2m2 0h1m2 0h2m1 0h1m4 0h2m1 0h2m-34 1h3m1 0h4m4 0h3m2 0h3m1 0h2m1 0h3m1 0h1m1 0h2m1 0h1m-36 1h1m1 0h4m2 0h1m1 0h1m3 0h1m2 0h1m2 0h1m1 0h3m5 0h2m2 0h2m-37 1h1m2 0h3m1 0h1m1 0h2m2 0h2m2 0h1m1 0h1m2 0h1m3 0h1m3 0h3m1 0h2m-36 1h2m1 0h1m2 0h2m1 0h1m1 0h2m1 0h1m1 0h6m1 0h5m2 0h1m1 0h1m1 0h3m-37 1h1m1 0h3m4 0h4m1 0h3m3 0h1m1 0h2m4 0h2m1 0h1m2 0h3m-37 1h1m1 0h1m1 0h6m2 0h1m3 0h3m3 0h1m2 0h1m1 0h9m-28 1h2m2 0h1m2 0h1m1 0h2m3 0h1m1 0h1m3 0h1m3 0h4m-36 1h7m1 0h1m2 0h1m2 0h1m2 0h1m4 0h3m3 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m4 0h5m2 0h3m4 0h1m1 0h2m3 0h2m1 0h1m-36 1h1m1 0h3m1 0h1m1 0h3m1 0h2m1 0h1m2 0h3m1 0h1m3 0h7m2 0h1m-36 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h3m2 0h5m1 0h1m3 0h1m-35 1h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h2m1 0h1m2 0h2m2 0h1m3 0h2m2 0h2m1 0h3m-37 1h1m5 0h1m6 0h1m1 0h2m1 0h2m1 0h1m1 0h2m1 0h2m1 0h3m1 0h4m-37 1h7m2 0h2m1 0h3m2 0h1m3 0h3m1 0h1m1 0h3m2 0h1m3 0h1"/></g></svg></div>
+  <div><span class="scan">📷 카메라로 찍어 주세요</span></div>
+
+  <div class="steps">
+    <div class="box">
+      <h2>Android · 갤럭시</h2>
+      <ol>
+        <li>카메라로 QR코드를 찍고 뜨는 링크를 누릅니다.</li>
+        <li>앱 오른쪽 위 <b>📲 앱 설치</b>를 누릅니다.</li>
+        <li><b>설치</b>를 누르면 홈 화면에 아이콘이 생깁니다.</li>
+      </ol>
+    </div>
+    <div class="box">
+      <h2>iPhone · iPad</h2>
+      <ol>
+        <li>카메라로 QR코드를 찍고 뜨는 링크를 누릅니다. <b>Safari</b>로 열려야 합니다.</li>
+        <li>공유 버튼 <b>⬆︎</b>을 누릅니다.</li>
+        <li><b>홈 화면에 추가</b> → <b>추가</b>를 누릅니다.</li>
+      </ol>
+    </div>
+  </div>
+
+  <p class="note">
+    ※ 설치한 뒤에는 홈 화면의 <b>구급활동일지</b> 아이콘으로 열면 됩니다. 인터넷이 없어도 실행됩니다.<br>
+    ※ 실제 환자·본인·지인의 정보는 입력하지 마세요. 성명은 익명, 주민번호는 가상 번호를 씁니다.<br>
+    ※ 작성 내용은 각자 기기에만 저장됩니다. 제출은 「목록 → 현재 일지 JSON 제출」 또는 PDF로 합니다.
+  </p>
+</div>
+</body>
+</html>

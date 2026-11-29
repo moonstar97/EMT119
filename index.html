@@ -84,6 +84,29 @@
   </div>
 </dialog>
 
+<!-- Pre-KTAS 도우미 -->
+<dialog id="ktasDlg" class="ktas" aria-labelledby="ktasTitle">
+  <div class="dhead">
+    <h2 id="ktasTitle">🧭 Pre-KTAS 도우미</h2>
+    <button class="iconbtn" type="button" id="ktasClose">닫기 ✕</button>
+  </div>
+  <div class="kbody" id="ktasBody">
+    <div class="kages" id="ktasAge" role="group" aria-label="성인 / 소아"></div>
+    <div id="ktasPick">
+      <p class="hint">주증상을 고르세요. 분류를 누르거나 검색할 수 있습니다.</p>
+      <input type="search" id="ktasSearch" placeholder="증상 검색 (예: 흉통, 복통, 두부 손상)" aria-label="증상 검색">
+      <div class="kcats" id="ktasCats"></div>
+      <div class="ksyms" id="ktasSyms"></div>
+    </div>
+    <div id="ktasCritWrap" hidden>
+      <div class="ksymhead"><button type="button" class="nowbtn wide" id="ktasBack">◀ 증상 다시 고르기</button><span id="ktasSymTitle"></span></div>
+      <p class="hint">환자에게 해당하는 기준을 <b>모두</b> 누르세요. 숫자가 가장 작은(가장 위급한) 단계가 환자분류 LEVEL이 됩니다. 「입력값 해당」은 환자평가에서 입력한 의식·활력징후로 추정한 표시이니 직접 확인하세요.</p>
+      <div id="ktasCrit"></div>
+    </div>
+  </div>
+  <div class="kfoot" id="ktasFoot" aria-live="polite"></div>
+</dialog>
+
 <!-- 앱 설치 안내 -->
 <dialog id="installDlg" aria-labelledby="instTitle">
   <div class="dhead">
@@ -114,6 +137,8 @@
 <script src="js/schema.js"></script>
 <script src="js/signature.js"></script>
 <script src="js/sheet.js"></script>
+<script src="js/ktas-data.js"></script>
+<script src="js/ktas.js"></script>
 <script src="js/app.js"></script>
 <script src="js/install.js"></script>
 </body>

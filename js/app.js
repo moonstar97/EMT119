@@ -85,12 +85,17 @@ function fieldHTML(f) {
             : `<td data-abn="${v.k}"><input type="number" inputmode="decimal" step="${v.step || '1'}" min="0" id="f_${id}" data-f="${id}" aria-label="${n}차 ${v.t} ${v.u || ''}"></td>`;
         }).join('') + `</tr>`).join('') +
         `</tbody></table></div><span class="hint">빨간 칸 = 성인 기준 주의 범위 (학습 참고용, 연령·상황에 따라 다름)</span>`; break;
+    case 'ktasHelper':
+      c = `<div class="ktashelp"><button type="button" class="btn primary" id="btnKtas">🧭 Pre-KTAS 단계 찾기</button>
+           <div class="ktassum" id="ktasSum" aria-live="polite"></div>
+           <input type="hidden" data-f="ktasAge"><input type="hidden" data-f="ktasSymptom"><input type="hidden" data-f="ktasReason"></div>
+           <span class="hint">주증상과 해당 기준을 고르면 LEVEL을 찾아 줍니다. 아래에서 LEVEL을 직접 골라도 됩니다. (근거: 한국형 응급환자 분류도구 KTAS 2021 ver1.6)</span>`; break;
     case 'signature':
       c = `<div class="sigbox"><canvas id="sigCanvas" aria-label="인계자 서명 영역. 손가락이나 펜으로 서명하세요"></canvas><span class="sigph" id="sigPh">여기에 서명하세요</span></div>
            <div class="sigbar"><button type="button" class="nowbtn wide" id="btnSigClear">서명 지우기</button></div>`; break;
   }
   const hint = f.hint ? `<span class="hint">${esc(f.hint)}</span>` : '';
-  const wide = f.wide || ['times', 'vitals', 'gcs', 'signature', 'rrn'].includes(f.type);
+  const wide = f.wide || ['times', 'vitals', 'gcs', 'signature', 'rrn', 'ktasHelper'].includes(f.type);
   return `<div class="field${wide ? ' wide' : ''}" data-wrap="${f.id}">${label}${c}${hint}</div>`;
 }
 function noticeHTML() {
@@ -125,9 +130,35 @@ function collect() {
     else d[k] = el.value;
   });
   d.signature = sig ? sig.value : '';
+  d._v = 3;   // 데이터 형식 버전 (migrate 참고)
+  return d;
+}
+/* 이전 버전에서 저장한 일지를 새 서식 항목으로 옮김 */
+function migrate(d) {
+  if (!d || d._v >= 3) return d;
+  const map = (k, m) => { if (Array.isArray(d[k])) d[k] = [...new Set(d[k].map(x => m[x] || x))]; };
+  map('txAirway', { 'OPA': '기도유지기(airway)', 'NPA': '기도유지기(airway)', 'I-gel/성문외기도기': '성문외 기도유지기', '기관내삽관': '기관삽관(intubation)', '흡인': '흡인기' });
+  map('txO2', { '비강캐뉼라': '비관', '단순마스크': '안면마스크' });
+  map('txCirc', { 'IV 확보': '정맥로 확보' });
+  map('txFix', { '경추보호대': '목뼈', '척추고정판': '척추' });
+  map('txWound', { '드레싱': '상처 소독 처치' });
+  if (Array.isArray(d.txCpr)) {
+    if (d.txCpr.includes('AED')) d.txAed = ['Shock'];
+    d.txCpr = d.txCpr.includes('가슴압박') ? '실시' : '';
+  }
+  if (Array.isArray(d.txEtc)) {
+    if (d.txEtc.includes('보온')) d.txWarm = ['온'];
+    d.txEtc = d.txEtc.filter(x => x !== '보온').join(', ');
+  }
+  if (d.txFluidEtc && !d.txFluidCc) d.txNote = [d.txNote, '수액: ' + d.txFluidEtc].filter(Boolean).join('\n');
+  if (d.txFluid && Array.isArray(d.txCirc) && !d.txCirc.includes('수액공급')) d.txCirc.push('수액공급');
+  if (d.md === '요청') d.md = '연결'; else if (d.md === '미요청') d.md = '미연결';
+  delete d.triage; delete d.txFluidEtc;
+  d._v = 3;
   return d;
 }
 function apply(d) {
+  migrate(d);
   $$('#form [data-f]').forEach(el => {
     const v = d[el.dataset.f];
     if (el.dataset.bool) el.checked = !!v;
@@ -173,6 +204,10 @@ function refresh() {
   // 주민번호 숫자만
   ['rrnFront', 'rrnSex'].forEach(k => { const el = $('#f_' + k); if (/\D/.test(el.value)) el.value = el.value.replace(/\D/g, ''); });
   $('#sigPh').hidden = !!(sig && sig.value);
+  // Pre-KTAS 도우미 결과 요약
+  $('#ktasSum').innerHTML = d.ktasSymptom
+    ? `<b>${esc(d.ktasAge || '')} · ${esc(d.ktasSymptom)}</b><br>근거: ${esc(d.ktasReason || '')}`
+    : '도우미를 쓰지 않았습니다.';
   updateDots(d);
   $('#subTitle').textContent = [d.studentName, d.ptName, d.chiefComplaint].filter(Boolean).join(' · ').slice(0, 60) || '새 일지';
   return d;
@@ -200,7 +235,6 @@ function issuesOf(d) {
   FIELDS.forEach(f => { if (f.required && fieldVisible(f, d) && isEmpty(d[f.id])) out.push({ lv: 'err', step: f.step, id: f.id, msg: `[${tab(f.step)}] ${f.label} 미입력` }); });
   if (!d.tCall) out.push({ lv: 'err', step: 'dispatch', id: '_times', msg: '[출동/시간] 신고 일시 미입력' });
   if (!VITALS.some(v => v.k !== 'time' && d['v1_' + v.k])) out.push({ lv: 'err', step: 'assess', id: '_vitals', msg: '[환자평가] 1차 활력징후 미입력' });
-  if (!d.ktas && !d.triage) out.push({ lv: 'err', step: 'assess', id: 'ktas', msg: '[환자평가] 중증도 분류(Pre-KTAS 또는 응급/준응급 등) 미선택' });
   let prev = null, prevL = '';
   TIMES.forEach(t => { const v = d[t.id]; if (!v) return; if (prev && v < prev && !(prev > '20:00' && v < '04:00')) out.push({ lv: 'warn', step: 'dispatch', id: '_times', msg: `[출동/시간] ${t.label}(${v})가 ${prevL}(${prev})보다 빠릅니다` }); prev = v; prevL = t.label; });
   if (d.category === '질병' && isEmpty(d.pmh)) out.push({ lv: 'warn', step: 'type', id: 'pmh', msg: '[유형/증상] 병력 미선택 (없으면 「없음」 선택)' });
@@ -209,9 +243,13 @@ function issuesOf(d) {
   if (d.category === '질병외(외상)' && isEmpty(d.injSite)) out.push({ lv: 'warn', step: 'type', id: 'injSite', msg: '[유형/증상] 손상 부위 미선택' });
   if (d.avpu && d.avpu !== 'A' && !gcsTotal(d)) out.push({ lv: 'warn', step: 'assess', id: '_gcs', msg: '[환자평가] 의식 저하(V/P/U) — GCS 평가 권장' });
   if (d.v1_sbp && d.v1_dbp && +d.v1_dbp >= +d.v1_sbp) out.push({ lv: 'warn', step: 'assess', id: '_vitals', msg: '[환자평가] 1차 이완기 혈압이 수축기 이상입니다' });
-  if (has(d, 'symptoms', '심정지') && !has(d, 'txCpr', '가슴압박')) out.push({ lv: 'warn', step: 'treat', id: 'txCpr', msg: '[응급처치] 심정지 — 가슴압박 시행 여부 확인' });
+  if (has(d, 'symptoms', '심정지') && !d.txCpr) out.push({ lv: 'warn', step: 'treat', id: 'txCpr', msg: '[응급처치] 심정지 — CPR 실시·거부·DNR·유보 중 하나를 고르세요' });
   if ((d.txO2 || []).length && !d.txO2Flow) out.push({ lv: 'warn', step: 'treat', id: 'txO2Flow', msg: '[응급처치] 산소 유량(L/min) 미입력' });
-  if (d.md === '요청' && !d.mdContent) out.push({ lv: 'warn', step: 'treat', id: 'mdContent', msg: '[응급처치] 의료지도 내용 미입력' });
+  if (has(d, 'txAed', 'Shock') && !d.txAedShocks) out.push({ lv: 'warn', step: 'treat', id: 'txAedShocks', msg: '[응급처치] 제세동(Shock) 횟수 미입력' });
+  if (has(d, 'txCirc', '약물투여') && !d.txDrug) out.push({ lv: 'warn', step: 'treat', id: 'txDrug', msg: '[응급처치] 투여 약물 미입력' });
+  if (d.md === '연결' && isEmpty(d.mdTx) && isEmpty(d.mdDrug) && isEmpty(d.mdOther) && !d.mdContent) out.push({ lv: 'warn', step: 'treat', id: 'mdTx', msg: '[응급처치] 의료지도 내용 미선택' });
+  if (d.md === '연결' && !d.mdDoctor) out.push({ lv: 'warn', step: 'treat', id: 'mdDoctor', msg: '[응급처치] 의료지도 의사 성명 미입력' });
+  if (d.ktas === '1' && d.avpu === 'A' && !d.ktasSymptom) out.push({ lv: 'warn', step: 'assess', id: 'ktas', msg: '[환자평가] LEVEL 1인데 의식이 명료(A)합니다 — 분류 근거를 확인하세요' });
   if (d.transported === '이송' && !d.hospital) out.push({ lv: 'warn', step: 'transport', id: 'hospital', msg: '[소견/이송] 이송 병원명 미입력' });
   if (d.transported === '이송' && !d.tHospital) out.push({ lv: 'warn', step: 'dispatch', id: '_times', msg: '[출동/시간] 이송했으나 병원 도착 시각이 없습니다' });
   if (d.transported === '미이송' && !d.noTxReason) out.push({ lv: 'warn', step: 'transport', id: 'noTxReason', msg: '[소견/이송] 미이송 사유 미선택' });
@@ -286,7 +324,7 @@ function renderList() {
   const all = loadRecords();
   $('#recList').innerHTML = all.length ? all.map(r => {
     const d = r.data || {}, miss = issuesOf(d).filter(x => x.lv === 'err').length;
-    return `<li class="rec"><div class="info"><b>${esc(d.studentName || '(작성자 없음)')}</b> <span class="meta">${esc(d.studentId || '')}</span>${d.ktas ? `<span class="tag">KTAS ${esc(d.ktas)}</span>` : ''}${d.triage ? `<span class="tag">${esc(d.triage)}</span>` : ''}
+    return `<li class="rec"><div class="info"><b>${esc(d.studentName || '(작성자 없음)')}</b> <span class="meta">${esc(d.studentId || '')}</span>${d.ktas ? `<span class="tag">LEVEL ${esc(d.ktas)}</span>` : ''}
       <div>${esc(d.chiefComplaint || '(주호소 없음)')}</div>
       <div class="meta">신고 ${esc(d.reportDate || '-')} · 수정 ${r.updatedAt ? new Date(r.updatedAt).toLocaleString('ko-KR') : '-'} · ${miss ? `필수 ${miss}개 미입력` : '필수 완료'}</div></div>
       <button type="button" class="btn primary" data-open="${r.id}">열기</button>
@@ -302,6 +340,7 @@ function exportCsv() {
     else if (f.type === 'gcs') { Object.entries(GCS).forEach(([k, g]) => cols.push([k, 'GCS ' + g.t])); cols.push(['_gcs', 'GCS 총점']); }
     else if (f.type === 'vitals') [1, 2].forEach(n => VITALS.forEach(v => cols.push([`v${n}_${v.k}`, `${n}차 ${v.t}`])));
     else if (f.type === 'signature') cols.push(['_sign', '인계자 서명']);
+    else if (f.type === 'ktasHelper') cols.push(['ktasAge', 'Pre-KTAS 성인/소아'], ['ktasSymptom', 'Pre-KTAS 주증상'], ['ktasReason', 'Pre-KTAS 근거']);
     else cols.push([f.id, f.label || f.id]);
   });
   const val = (d, k) => {
@@ -398,10 +437,12 @@ function loadSample() {
     avpu: 'A', gcsE: '4', gcsV: '5', gcsM: '6', pupilLSize: '3', pupilLRef: '정상', pupilRSize: '3', pupilRRef: '정상',
     v1_time: '14:13', v1_sbp: '152', v1_dbp: '94', v1_hr: '108', v1_rr: '24', v1_bt: '36.6', v1_spo2: '92', v1_bst: '168',
     v2_time: '14:30', v2_sbp: '142', v2_dbp: '88', v2_hr: '96', v2_rr: '20', v2_bt: '36.6', v2_spo2: '97',
-    ktas: '2', triage: '응급',
-    txO2: ['비강캐뉼라'], txO2Flow: '4', txEtc: ['체위 유지', '심리적 지지'],
-    txNote: '14:14 산소 4 L/min 비강캐뉼라 → 14:30 SpO₂ 97%. 반좌위 유지.',
-    md: '요청', mdDoctor: '응급의학과 ○○○', mdHospital: '가상대학교병원', mdContent: '아스피린 300 mg 저작 투여 지도. 권역응급의료센터 이송.',
+    ktas: '2', ktasAge: '성인', ktasSymptom: '003 흉통 (심장성)', ktasReason: '심장성 흉통 (증상별 2차)',
+    txO2: ['비관'], txO2Flow: '4', txEcg: true, txCirc: ['약물투여'], txDrug: '아스피린 300 mg 경구(씹어서)',
+    txEtc: '체위 유지(반좌위), 심리적 지지',
+    txNote: '14:14 비관 4 L/min 산소 투여 → 14:30 SpO₂ 97%\n14:18 의료지도 후 아스피린 300 mg 씹어서 복용',
+    md: '연결', mdTime: '14:16', mdMethod: '휴대전화(음성)', mdOrg: '병원', mdHospital: '가상대학교병원',
+    mdDoctor: '응급의학과 ○○○', mdDrug: ['기타'], mdOther: ['병원선정'], mdContent: '아스피린 300 mg 저작 투여 지도. 권역응급의료센터 이송.',
     impression: '[SAMPLE]\nS (증상/징후): 쥐어짜는 흉통, 왼팔 방사, 발한\nA (알레르기): 없음\nM (복용약물): 암로디핀, 메트포르민\nP (과거력): 고혈압, 당뇨\nL (마지막 식사): 12:30 점심\nE (발생 전 상황): 계단 오른 뒤 발생\n\n[OPQRST]\nO: 13:30 갑자기\nP: 휴식해도 지속\nQ: 쥐어짜는 듯함\nR: 앞가슴 → 왼팔\nS: 8/10\nT: 30분 이상 지속\n\n평가: 급성관상동맥증후군(ACS) 의심.',
     transported: '이송', hospital: '가상대학교병원 권역응급의료센터', retransfer: '없음',
     crew1: '김○○', crew2: '이○○', driver: '박○○', receiverRole: '의사', receiverName: '응급의학과 ○○○',
@@ -432,6 +473,7 @@ function bind() {
     const nb = t.closest('[data-now]'); if (nb) { $('#f_' + nb.dataset.now).value = nowHM(); onChange(); return; }
     const tp = t.closest('[data-tpl]'); if (tp) return insertTemplate(tp.dataset.tpl);
     if (t.closest('#btnFakeRrn')) return fakeRrn();
+    if (t.closest('#btnKtas')) return ktasHelper.open();
     if (t.closest('#btnSigClear')) { if (!sig.value || confirm('서명을 지울까요?')) sig.clear(); return; }
   });
   $('#stepTabs').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(+b.dataset.go); });
@@ -480,6 +522,16 @@ function setTheme(t) {
 /* ───────── 시작 ───────── */
 render();
 sig = EMS.Signature($('#sigCanvas'), () => onChange());
+const ktasHelper = EMS.KtasHelper({
+  getData: collect,
+  onApply: r => {
+    $$('input[name="f_ktas"]').forEach(el => { el.checked = el.value === r.level; el.dataset.was = el.checked ? '1' : ''; });
+    $('[data-f="ktasAge"]').value = r.age;
+    $('[data-f="ktasSymptom"]').value = r.symptom;
+    $('[data-f="ktasReason"]').value = r.reason;
+    onChange(); toast(`환자분류 LEVEL ${r.level} (${EMS.KTAS_LEVELS[r.level]}) 적용`);
+  },
+});
 bind();
 setTheme(localStorage.getItem(KEY_THEME) || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
 try {
