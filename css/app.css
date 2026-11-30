@@ -193,6 +193,24 @@ dialog::backdrop { background: rgba(0, 0, 0, .65); }
 .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); padding: 12px 20px; border-radius: 12px; font-weight: 900; opacity: 0; pointer-events: none; transition: .2s; z-index: 1000; max-width: 92vw; text-align: center; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* 수업 코드 입력 화면 */
+html.locked body > *:not(#gate) { display: none !important; }
+#gate { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: var(--bg); overflow-y: auto; }
+.gbox { width: min(420px, 100%); background: var(--surface); border: 2px solid var(--line); border-radius: 20px; padding: 28px 24px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+.glogo { width: 84px; height: 84px; margin: 0 auto 4px; }
+#gate h1 { margin: 0 0 8px; font-size: 22px; font-weight: 900; }
+#gate h1 small { display: block; font-size: 14px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+#gate label { font-weight: 800; font-size: 16px; text-align: left; }
+.grow { display: flex; gap: 8px; }
+#gateCode { flex: 1; min-width: 0; min-height: var(--tap); border-radius: 12px; border: 2px solid var(--line-strong); background: var(--surface2); padding: 10px 14px; font-size: 20px; letter-spacing: 2px; }
+.gshow { flex: none; width: var(--tap); border-radius: 12px; border: 2px solid var(--line-strong); background: var(--surface2); font-size: 20px; }
+.gshow[aria-pressed="true"] { border-color: var(--focus); }
+.gbtn { width: 100%; }
+.gnew { margin: 0; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--warn); color: var(--text); font-weight: 800; font-size: 15px; }
+.gnew small { color: var(--muted); font-weight: 600; }
+.gmsg { min-height: 1.4em; margin: 0; font-weight: 800; color: var(--err); }
+.ghint { margin: 0; font-size: 13.5px; color: var(--muted); }
+
 /* Pre-KTAS — 단계 색 (KTAS 공식 색: 1 파랑 · 2 빨강 · 3 노랑 · 4 초록 · 5 흰색) */
 .klv { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; font-weight: 900; font-size: 18px; border: 2px solid transparent; }
 .klv.l1 { background: #1d4ed8; color: #fff; }
