@@ -30,6 +30,11 @@
   th { background: #f1f3f6; }
   td.code { font-family: Consolas, monospace; font-size: 20px; font-weight: 900; letter-spacing: 3px; }
   tr.today td { background: #fff3c4; }
+  /* 비밀번호 칸(type=password)은 윈도우에서 한글 입력이 막혀 일반 칸에 글자만 가림 */
+  .secret { -webkit-text-security: disc; }
+  .secret.shown { -webkit-text-security: none; }
+  .showsec { display: flex !important; align-items: center; gap: 8px; font-weight: 700 !important; margin-top: 10px !important; cursor: pointer; }
+  .showsec input { width: 20px; height: 20px; }
   .big { font-family: Consolas, monospace; font-size: 46px; font-weight: 900; letter-spacing: 8px; text-align: center; margin: 14px 0 4px; color: #c4141c; }
   .bigsub { text-align: center; color: #333; font-weight: 700; }
   .warn { background: #fff7e0; border-color: #e0b84a; }
@@ -54,9 +59,10 @@
     <p class="sub">처음에 정한 <b>비밀 문구</b>를 넣으면 그날 학생들에게 알려 줄 코드가 나옵니다. 휴대폰에서도 이 화면을 열 수 있습니다.</p>
     <form id="fToday" autocomplete="off">
       <div class="row">
-        <div><label for="tSecret">비밀 문구</label><input id="tSecret" type="password" autocomplete="off"></div>
+        <div><label for="tSecret">비밀 문구</label><input id="tSecret" type="text" class="secret" autocomplete="off" spellcheck="false"></div>
         <div><label for="tDate">날짜</label><input id="tDate" type="date"></div>
       </div>
+      <label class="showsec"><input type="checkbox" class="showtoggle"> 입력한 글자 보이기</label>
       <button type="submit">코드 보기</button>
     </form>
     <div id="todayOut"></div>
@@ -68,9 +74,10 @@
     <p class="sub"><b>한 번만</b> 설정해 GitHub에 올리면, 고른 요일마다 코드가 저절로 바뀝니다. <b>기한 없이</b> 계속 쓸 수 있고, 학기가 바뀌어도 다시 올릴 필요가 없습니다. 코드는 바뀐 날부터 다음에 바뀌기 전날까지 쓸 수 있어서 집에서 과제를 할 때도 들어갈 수 있습니다.</p>
     <form id="fSem" autocomplete="off">
       <label for="s1">비밀 문구 <small>(선생님만 아는 문구 · 8글자 이상 권장 · 잊지 않게 따로 적어 두세요)</small></label>
-      <input id="s1" type="password" autocomplete="off" placeholder="예: 전주기전 응급구조 2026 봄">
+      <input id="s1" type="text" class="secret" autocomplete="off" spellcheck="false" placeholder="예: 전주기전 응급구조 2026 봄">
       <label for="s2">비밀 문구 한 번 더</label>
-      <input id="s2" type="password" autocomplete="off">
+      <input id="s2" type="text" class="secret" autocomplete="off" spellcheck="false">
+      <label class="showsec"><input type="checkbox" class="showtoggle"> 입력한 글자 보이기</label>
       <label for="dStart">시작일 <small>(이날부터 잠금 · 보통 오늘이나 첫 수업일)</small></label>
       <input id="dStart" type="date">
       <label>코드가 바뀌는 요일 <small>(보통 수업 요일 · 다음 학기에 수업 요일이 달라져도 그대로 두면 됩니다)</small></label>
@@ -136,6 +143,8 @@
   const tick = () => new Promise(r => setTimeout(r, 0));
 
   $('#days').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(i => `<label><input type="checkbox" value="${i}">${WD[i]}</label>`).join('');
+  document.querySelectorAll('.showtoggle').forEach(cb => cb.onchange = () =>
+    cb.closest('form').querySelectorAll('.secret').forEach(i => i.classList.toggle('shown', cb.checked)));
   $('#tDate').value = EMS.localDate();
   $('#dStart').value = EMS.localDate();
 
