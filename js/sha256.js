@@ -51,15 +51,38 @@ window.EMS = window.EMS || {};
   };
   EMS.sha256 = sha256;
 
-  /* 수업일별 자동 코드: 교수의 비밀 문구 + 수업 날짜 → 6자리 코드 (헷갈리는 O·0·I·1 제외)
-     같은 비밀 문구와 날짜면 언제 계산해도 같은 코드가 나옴. 비밀 문구는 앱에 저장되지 않음 */
+  /* 수업일별 자동 코드 (기한 없음)
+     비밀 문구 → 열쇠(key, 되돌릴 수 없게 여러 번 섞은 값) → 열쇠 + 날짜 → 6자리 코드 (헷갈리는 O·0·I·1 제외)
+     앱(config.js)에는 열쇠만 들어가고 비밀 문구는 들어가지 않음 */
   const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  EMS.deriveCode = (secret, date) => {
-    let h = 'class-code:' + EMS.normalizeCode(secret) + ':' + date;
-    for (let i = 0; i < 2000; i++) h = sha256(h);
+  EMS.codeKey = secret => {
+    let h = 'class-key:' + EMS.normalizeCode(secret);
+    for (let i = 0; i < ROUNDS; i++) h = sha256(h);
+    return h;
+  };
+  EMS.codeFromKey = (key, date) => {
+    let h = 'class-code:' + key + ':' + date;
+    for (let i = 0; i < 200; i++) h = sha256(h);
     let out = '';
     for (let i = 0; i < 6; i++) out += ALPHA[parseInt(h.slice(i * 2, i * 2 + 2), 16) % 32];
     return out;
   };
   EMS.localDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const addDays = (s, n) => { const t = new Date(s + 'T00:00'); t.setDate(t.getDate() + n); return EMS.localDate(t); };
+  const wday = s => new Date(s + 'T00:00').getDay();
+  /* 그날 쓰는 코드가 시작된 날 = 오늘 이전 가장 가까운 「바뀌는 요일」 (시작일보다 앞으로는 가지 않음) */
+  EMS.periodStart = (A, date) => {
+    if (date < A.start) return null;
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(date, -i);
+      if (d <= A.start) return A.start;
+      if (A.days.includes(wday(d))) return d;
+    }
+    return A.start;
+  };
+  /* 그 코드를 마지막으로 쓰는 날 = 다음 「바뀌는 요일」 전날 */
+  EMS.periodEnd = (A, from) => {
+    for (let i = 1; i <= 7; i++) { const d = addDays(from, i); if (A.days.includes(wday(d))) return addDays(d, -1); }
+    return addDays(from, 6);
+  };
 })();

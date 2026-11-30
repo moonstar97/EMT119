@@ -1,6 +1,6 @@
 /* 수업 코드 입력 화면
+   - 자동 코드: config.js의 key·start·days. 고른 요일마다 코드가 바뀌고 다음에 바뀌기 전날까지 유효 (기한 없음)
    - 고정 코드: config.js의 hash 하나. 교수가 새 config.js를 올리면 바뀜
-   - 수업일 자동 코드: config.js의 periods(수업일별 확인값). 수업일마다 코드가 바뀌고 다음 수업 전날까지 유효
    한 번 맞히면 코드가 바뀔 때까지 그 기기에서는 다시 묻지 않습니다. 앱을 열 때와 앱 화면으로 돌아올 때마다 확인합니다.
    ※ 서버 없는 앱이라 일반 사용자를 막는 정도의 잠금입니다. */
 (function () {
@@ -9,26 +9,25 @@
   const KEY = 'ems119.access', FAIL = 'ems119.access.fail';
   const root = document.documentElement;
   const stored = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
-  const fmt = d => { const [y, m, dd] = d.split('-'); return `${+m}월 ${+dd}일`; };
+  const fmt = d => { const [, m, dd] = d.split('-'); return `${+m}월 ${+dd}일`; };
 
-  /* 오늘 맞혀야 할 코드의 확인값 */
+  /* 지금 맞혀야 할 코드: { id(기기에 저장할 표시), check(입력값), since } 또는 null(잠금 없음) */
   function expected() {
-    if (Array.isArray(A.periods) && A.periods.length) {
-      const today = EMS.localDate();
-      if (today < A.periods[0][0]) return { err: `아직 사용 기간이 아닙니다.<br>${fmt(A.periods[0][0])} 첫 수업부터 쓸 수 있습니다.` };
-      if (A.end && today > A.end) return { err: '이번 학기 사용 기간이 끝났습니다.<br>담당 교수님께 문의하세요.' };
-      const p = A.periods.filter(x => x[0] <= today).pop();
-      return { salt: A.salt + ':' + p[0], hash: p[1], since: p[0] };
+    if (A.key && Array.isArray(A.days) && A.start) {
+      const since = EMS.periodStart(A, EMS.localDate());
+      if (!since) return null;                               // 시작일 전에는 잠금 없음
+      const code = EMS.codeFromKey(A.key, since);
+      return { id: 'auto:' + A.key.slice(0, 16) + ':' + since, since, check: v => EMS.normalizeCode(v) === code.toLowerCase() };
     }
-    if (A.hash) return { salt: A.salt || '', hash: A.hash };
-    return null;   // 잠금 없음
+    if (A.hash) return { id: A.hash, check: v => EMS.hashCode(A.salt || '', v) === A.hash };
+    return null;
   }
 
   function unlock() { root.classList.remove('locked'); const g = document.getElementById('gate'); g && g.remove(); }
 
   function lock(exp) {
     const old = document.getElementById('gate');
-    if (old && old.dataset.hash === (exp.hash || exp.err)) return;
+    if (old && old.dataset.id === exp.id) return;
     old && old.remove();
     root.classList.add('locked');
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => build(exp), { once: true }); else build(exp);
@@ -37,14 +36,13 @@
   function build(exp) {
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
     const g = document.createElement('div');
-    g.id = 'gate'; g.dataset.hash = exp.hash || exp.err;
+    g.id = 'gate'; g.dataset.id = exp.id;
     g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-labelledby', 'gateTitle');
-    const again = !exp.err && !!stored();   // 전에 들어온 적 있음 → 코드가 바뀐 경우
+    const again = !!stored();   // 전에 들어온 적 있음 → 코드가 바뀐 경우
     g.innerHTML = `
       <form class="gbox" autocomplete="off" novalidate>
         <img src="icons/icon-192.png" alt="" class="glogo" width="84" height="84">
         <h1 id="gateTitle">119 구급활동일지 <small>교육 실습용</small></h1>
-        ${exp.err ? `<p class="gnew">${exp.err}</p>` : `
         ${again ? `<p class="gnew">${exp.since ? `${fmt(exp.since)} 수업 코드로 바뀌었습니다.` : '수업 코드가 바뀌었습니다.'} 새 코드를 입력하세요.<br><small>작성하던 일지는 그대로 남아 있습니다.</small></p>` : ''}
         <label for="gateCode">수업 코드를 입력하세요</label>
         <div class="grow">
@@ -52,11 +50,10 @@
           <button type="button" class="gshow" aria-label="코드 보이기" aria-pressed="false">👁</button>
         </div>
         <button type="submit" class="btn primary gbtn">들어가기</button>
-        <p id="gateMsg" class="gmsg" aria-live="assertive"></p>`}
+        <p id="gateMsg" class="gmsg" aria-live="assertive"></p>
         <p class="ghint">수업 코드는 담당 교수님께 받으세요. 한 번 들어가면 코드가 바뀔 때까지 이 기기에서는 다시 묻지 않습니다.</p>
       </form>`;
     document.body.appendChild(g);
-    if (exp.err) { g.querySelector('form').onsubmit = e => e.preventDefault(); return; }
     const input = g.querySelector('#gateCode'), msg = g.querySelector('#gateMsg'), btn = g.querySelector('.gbtn');
     setTimeout(() => input.focus(), 50);
 
@@ -75,10 +72,10 @@
       if (!EMS.normalizeCode(input.value)) { msg.textContent = '수업 코드를 입력하세요'; input.focus(); return; }
       btn.disabled = true; msg.textContent = '확인 중…';
       setTimeout(() => {                                   // 화면에 「확인 중」을 먼저 그린 뒤 계산
-        const good = EMS.hashCode(exp.salt, input.value) === exp.hash;
+        const good = exp.check(input.value);
         btn.disabled = false;
         if (good) {
-          try { localStorage.setItem(KEY, exp.hash); localStorage.removeItem(FAIL); } catch { /* 무시 */ }
+          try { localStorage.setItem(KEY, exp.id); localStorage.removeItem(FAIL); } catch { /* 무시 */ }
           unlock(); return;
         }
         f.n += 1;
@@ -92,9 +89,7 @@
 
   function evaluate() {
     const exp = expected();
-    if (!exp) return unlock();
-    if (exp.err) return lock(exp);
-    if (stored() === exp.hash) return unlock();
+    if (!exp || stored() === exp.id) return unlock();
     lock(exp);
   }
 

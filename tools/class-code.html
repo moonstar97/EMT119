@@ -51,7 +51,7 @@
   <!-- 1. 오늘 코드 -->
   <div class="card" id="todayCard">
     <h2>📣 오늘 수업 코드 보기</h2>
-    <p class="sub">학기 초에 정한 <b>비밀 문구</b>를 넣으면 그날 학생들에게 알려 줄 코드가 나옵니다. 휴대폰에서도 이 화면을 열 수 있습니다.</p>
+    <p class="sub">처음에 정한 <b>비밀 문구</b>를 넣으면 그날 학생들에게 알려 줄 코드가 나옵니다. 휴대폰에서도 이 화면을 열 수 있습니다.</p>
     <form id="fToday" autocomplete="off">
       <div class="row">
         <div><label for="tSecret">비밀 문구</label><input id="tSecret" type="password" autocomplete="off"></div>
@@ -65,17 +65,15 @@
   <!-- 2. 학기 설정 -->
   <div class="card main">
     <h2>📅 수업마다 자동으로 바뀌는 코드 <span class="tag">추천</span></h2>
-    <p class="sub">학기 초에 <b>한 번만</b> 설정해 GitHub에 올리면, 수업일마다 코드가 저절로 바뀝니다. 코드는 그 수업일부터 다음 수업 전날까지 쓸 수 있어서 집에서 과제를 할 때도 들어갈 수 있습니다.</p>
+    <p class="sub"><b>한 번만</b> 설정해 GitHub에 올리면, 고른 요일마다 코드가 저절로 바뀝니다. <b>기한 없이</b> 계속 쓸 수 있고, 학기가 바뀌어도 다시 올릴 필요가 없습니다. 코드는 바뀐 날부터 다음에 바뀌기 전날까지 쓸 수 있어서 집에서 과제를 할 때도 들어갈 수 있습니다.</p>
     <form id="fSem" autocomplete="off">
       <label for="s1">비밀 문구 <small>(선생님만 아는 문구 · 8글자 이상 권장 · 잊지 않게 따로 적어 두세요)</small></label>
       <input id="s1" type="password" autocomplete="off" placeholder="예: 전주기전 응급구조 2026 봄">
       <label for="s2">비밀 문구 한 번 더</label>
       <input id="s2" type="password" autocomplete="off">
-      <div class="row">
-        <div><label for="dStart">학기 시작일 (첫 수업일)</label><input id="dStart" type="date"></div>
-        <div><label for="dEnd">학기 종료일 (이후 앱 잠김)</label><input id="dEnd" type="date"></div>
-      </div>
-      <label>수업 요일</label>
+      <label for="dStart">시작일 <small>(이날부터 잠금 · 보통 오늘이나 첫 수업일)</small></label>
+      <input id="dStart" type="date">
+      <label>코드가 바뀌는 요일 <small>(보통 수업 요일 · 다음 학기에 수업 요일이 달라져도 그대로 두면 됩니다)</small></label>
       <div class="days" id="days"></div>
       <button type="submit" id="semBtn">잠금 파일(config.js) 만들기</button>
       <p class="msg" id="semMsg" aria-live="polite"></p>
@@ -83,7 +81,7 @@
   </div>
 
   <div class="card" id="tableCard" hidden>
-    <h2>📋 이번 학기 수업 코드표</h2>
+    <h2>📋 앞으로의 수업 코드 (30회)</h2>
     <p class="sub">학생에게는 수업 시간에 그날 코드만 알려 주세요. 이 표는 선생님만 보관하세요.</p>
     <button type="button" class="ghost" onclick="print()">🖨 코드표 인쇄</button>
     <div id="codeTable"></div>
@@ -95,7 +93,8 @@
       <li>버튼을 누르면 <b>config.js</b> 파일이 다운로드 폴더에 저장됩니다.</li>
       <li>GitHub 저장소의 <b>js</b> 폴더를 열고 <b>Add file → Upload files</b>로 이 <b>config.js</b>를 올린 뒤 Commit합니다. (꼭 <code>js</code> 폴더 안)</li>
       <li>1~2분 뒤부터 앱이 수업 코드를 묻습니다. 수업 날 위의 「오늘 수업 코드 보기」로 코드를 확인해 학생들에게 알려 주세요.</li>
-      <li>휴강·보강으로 수업일이 바뀌면 날짜를 고쳐 다시 만들어 올리면 됩니다. 비밀 문구가 같으면 다른 날 코드는 그대로입니다.</li>
+      <li>휴강·보강이나 다음 학기 수업 요일 변경은 다시 올리지 않아도 됩니다. 「오늘 수업 코드 보기」가 그날 쓸 수 있는 코드를 보여 줍니다.</li>
+      <li>기한이 없어 계속 쓸 수 있습니다. 비밀 문구를 바꾸고 싶을 때만 다시 만들어 올리면 됩니다.</li>
     </ol>
   </div>
 
@@ -117,7 +116,7 @@
     <ol>
       <li>코드는 띄어쓰기와 영문 대소문자를 구분하지 않습니다.</li>
       <li>학생 기기의 날짜를 기준으로 코드가 바뀝니다. 인터넷이 없어도 날짜가 바뀌면 새 코드를 묻습니다.</li>
-      <li>서버 없는 앱이라 일반 사용자를 막는 정도의 잠금입니다. 컴퓨터를 잘 아는 사람은 우회할 수 있습니다.</li>
+      <li>서버 없는 앱이라 일반 사용자를 막는 정도의 잠금입니다. 컴퓨터를 잘 아는 사람은 프로그램을 분석해 우회하거나 코드를 알아낼 수 있습니다. 비밀 문구 자체는 앱에 들어가지 않습니다.</li>
       <li>비밀 문구를 잊으면 오늘 코드를 볼 수 없습니다. 이때는 새 비밀 문구로 다시 만들어 올리세요.</li>
     </ol>
     <details><summary>마지막으로 만든 파일 내용 보기</summary><pre id="out" style="white-space:pre-wrap;word-break:break-all;font-size:12px">(아직 없음)</pre></details>
@@ -130,14 +129,15 @@
   const $ = s => document.querySelector(s);
   const WD = ['일', '월', '화', '수', '목', '금', '토'];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const fmt = d => { const t = new Date(d + 'T00:00'); return `${t.getMonth() + 1}월 ${t.getDate()}일 (${WD[t.getDay()]})`; };
+  const fmt = d => { const t = new Date(d + 'T00:00'); return `${t.getFullYear() !== new Date().getFullYear() ? t.getFullYear() + '년 ' : ''}${t.getMonth() + 1}월 ${t.getDate()}일 (${WD[t.getDay()]})`; };
   const say = (id, t, cls) => { $(id).textContent = t; $(id).className = 'msg ' + (cls || ''); };
   const rand = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
   const addDays = (d, n) => { const t = new Date(d + 'T00:00'); t.setDate(t.getDate() + n); return EMS.localDate(t); };
   const tick = () => new Promise(r => setTimeout(r, 0));
 
-  $('#days').innerHTML = [1, 2, 3, 4, 5, 6].map(i => `<label><input type="checkbox" value="${i}">${WD[i]}</label>`).join('');
+  $('#days').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(i => `<label><input type="checkbox" value="${i}">${WD[i]}</label>`).join('');
   $('#tDate').value = EMS.localDate();
+  $('#dStart').value = EMS.localDate();
 
   function download(obj, note) {
     const text = `/* 수업 코드 잠금 설정 — tools/class-code.html 에서 만듦 (${new Date().toLocaleString('ko-KR')})
@@ -153,10 +153,17 @@ EMS.ACCESS = ${JSON.stringify(obj)};
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
-  /* 학기 설정 → 수업일별 코드 */
+  /* 앞으로 n회의 코드 목록 */
+  function upcoming(A, key, from, n) {
+    const rows = []; let d = EMS.periodStart(A, from) || A.start;
+    for (let i = 0; i < n; i++) { const until = EMS.periodEnd(A, d); rows.push([d, until, EMS.codeFromKey(key, d)]); d = addDays(until, 1); }
+    return rows;
+  }
+
+  /* 설정 → 자동 코드 잠금 파일 */
   $('#fSem').onsubmit = async e => {
     e.preventDefault();
-    const secret = $('#s1').value, start = $('#dStart').value, end = $('#dEnd').value;
+    const secret = $('#s1').value, start = $('#dStart').value;
     const days = [...document.querySelectorAll('#days input:checked')].map(x => +x.value);
     const len = EMS.normalizeCode(secret).length;
     if (len < 3) return say('#semMsg', '비밀 문구를 3글자 이상으로 정해 주세요', 'err');
@@ -166,52 +173,34 @@ EMS.ACCESS = ${JSON.stringify(obj)};
     }
     delete $('#fSem').dataset.short;
     if (EMS.normalizeCode(secret) !== EMS.normalizeCode($('#s2').value)) return say('#semMsg', '두 번 입력한 비밀 문구가 다릅니다', 'err');
-    if (!start || !end || end < start) return say('#semMsg', '학기 시작일과 종료일을 확인하세요', 'err');
-    if (!days.length) return say('#semMsg', '수업 요일을 하나 이상 고르세요', 'err');
-    const dates = [];
-    for (let d = start; d <= end && dates.length < 400; d = addDays(d, 1)) if (days.includes(new Date(d + 'T00:00').getDay())) dates.push(d);
-    if (!dates.length) return say('#semMsg', '기간 안에 수업 요일이 없습니다', 'err');
-    $('#semBtn').disabled = true;
-    const salt = rand(), periods = [], rows = [];
-    for (let i = 0; i < dates.length; i++) {
-      say('#semMsg', `만드는 중… ${i + 1} / ${dates.length}`);
-      await tick();
-      const code = EMS.deriveCode(secret, dates[i]);
-      periods.push([dates[i], EMS.hashCode(salt + ':' + dates[i], code)]);
-      rows.push([dates[i], i + 1 < dates.length ? addDays(dates[i + 1], -1) : end, code]);
-    }
+    if (!start) return say('#semMsg', '시작일을 고르세요', 'err');
+    if (!days.length) return say('#semMsg', '코드가 바뀌는 요일을 하나 이상 고르세요', 'err');
+    $('#semBtn').disabled = true; say('#semMsg', '만드는 중…'); await tick();
+    const key = EMS.codeKey(secret), A = { key, start, days };
     $('#semBtn').disabled = false;
-    download({ salt, end, periods }, `수업일 자동 코드 · ${start} ~ ${end} · 수업 ${dates.length}회 (${days.map(d => WD[d]).join('·')})`);
+    download(A, `자동 코드 · ${start}부터 기한 없음 · ${days.map(d => WD[d]).join('·')}요일마다 바뀜`);
     const today = EMS.localDate();
-    $('#codeTable').innerHTML = `<table><thead><tr><th>회차</th><th>수업일</th><th>코드</th><th>쓸 수 있는 기간</th></tr></thead><tbody>` +
-      rows.map(([d, until, c], i) => `<tr class="${d <= today && today <= until ? 'today' : ''}"><td>${i + 1}</td><td>${fmt(d)}</td><td class="code">${c}</td><td>~ ${fmt(until)}</td></tr>`).join('') + `</tbody></table>`;
+    $('#codeTable').innerHTML = `<table><thead><tr><th>회차</th><th>바뀌는 날</th><th>코드</th><th>쓸 수 있는 기간</th></tr></thead><tbody>` +
+      upcoming(A, key, today < start ? start : today, 30).map(([d, until, c], i) => `<tr class="${d <= today && today <= until ? 'today' : ''}"><td>${i + 1}</td><td>${fmt(d)}</td><td class="code">${c}</td><td>~ ${fmt(until)}</td></tr>`).join('') + `</tbody></table>`;
     $('#tableCard').hidden = false;
-    say('#semMsg', `✓ config.js를 다운로드했습니다 (수업 ${dates.length}회). GitHub의 js 폴더에 올려 주세요.`, 'ok');
+    say('#semMsg', `✓ config.js를 다운로드했습니다 (${fmt(start)}부터, 기한 없음). GitHub의 js 폴더에 올려 주세요.`, 'ok');
     $('#s1').value = $('#s2').value = '';
   };
 
-  /* 오늘 코드 보기 — 올려 둔 config.js의 수업일 목록을 참고해 그날 유효한 코드를 계산 */
+  /* 오늘 코드 보기 — 올려 둔 config.js(시작일·요일)를 참고해 그날 쓰는 코드를 계산 */
   $('#fToday').onsubmit = e => {
     e.preventDefault();
     const secret = $('#tSecret').value, date = $('#tDate').value || EMS.localDate();
     if (!EMS.normalizeCode(secret)) return ($('#todayOut').innerHTML = '<p class="msg err">비밀 문구를 입력하세요</p>');
     const A = EMS.ACCESS || {};
-    let classDay = date, note = '';
-    if (Array.isArray(A.periods) && A.periods.length) {
-      if (date < A.periods[0][0]) return ($('#todayOut').innerHTML = `<p class="msg err">첫 수업일(${fmt(A.periods[0][0])}) 전입니다.</p>`);
-      if (A.end && date > A.end) return ($('#todayOut').innerHTML = `<p class="msg err">학기 종료일(${fmt(A.end)}) 이후입니다.</p>`);
-      const i = A.periods.findIndex(p => p[0] > date);
-      const p = A.periods[(i === -1 ? A.periods.length : i) - 1];
-      classDay = p[0];
-      const next = A.periods[i === -1 ? -1 : i];
-      const code = EMS.deriveCode(secret, classDay);
-      const ok = EMS.hashCode(A.salt + ':' + classDay, code) === p[1];
-      if (!ok) return ($('#todayOut').innerHTML = '<p class="msg err">비밀 문구가 올려 둔 설정과 다릅니다. 학기 초에 정한 문구를 확인하세요.</p>');
-      note = `${fmt(classDay)} 수업 코드 · ${next && i !== -1 ? fmt(addDays(next[0], -1)) : fmt(A.end)}까지 사용`;
-      $('#todayOut').innerHTML = `<div class="big">${code}</div><p class="bigsub">${note}</p>`;
+    const key = EMS.codeKey(secret);
+    if (A.key && Array.isArray(A.days)) {
+      if (key !== A.key) return ($('#todayOut').innerHTML = '<p class="msg err">비밀 문구가 올려 둔 설정과 다릅니다. 처음에 정한 문구를 확인하세요.</p>');
+      const since = EMS.periodStart(A, date);
+      if (!since) return ($('#todayOut').innerHTML = `<p class="msg err">시작일(${fmt(A.start)}) 전입니다. 이날은 잠금이 없습니다.</p>`);
+      $('#todayOut').innerHTML = `<div class="big">${EMS.codeFromKey(key, since)}</div><p class="bigsub">${fmt(since)}부터 ${fmt(EMS.periodEnd(A, since))}까지 쓰는 코드</p>`;
     } else {
-      note = '※ 아직 학기 설정(config.js)이 올라가 있지 않아, 고른 날짜를 수업일로 보고 계산했습니다.';
-      $('#todayOut').innerHTML = `<div class="big">${EMS.deriveCode(secret, classDay)}</div><p class="bigsub">${fmt(classDay)}<br><small>${note}</small></p>`;
+      $('#todayOut').innerHTML = `<div class="big">${EMS.codeFromKey(key, date)}</div><p class="bigsub">${fmt(date)}<br><small>※ 아직 자동 코드 잠금 파일(config.js)이 올라가 있지 않아, 고른 날짜를 코드가 바뀌는 날로 보고 계산했습니다.</small></p>`;
     }
   };
 
