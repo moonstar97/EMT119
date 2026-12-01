@@ -50,7 +50,9 @@ table.vit small { font-weight: 500; font-size: 6.8pt; }
 
 @media print {
   @page { size: A4 portrait; margin: 0; }
-  html, body { background: #fff !important; }
+  html, body { background: #fff !important; color-scheme: light; }
+  ::backdrop, dialog::backdrop { display: none !important; background: transparent !important; }
+  dialog { display: none !important; }
   body > *:not(#printHost) { display: none !important; }
   #printHost { display: block !important; }
   .sheet { box-shadow: none; width: 210mm; min-height: auto; zoom: 1 !important; }

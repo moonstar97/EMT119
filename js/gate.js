@@ -45,7 +45,7 @@
         <h1 id="gateTitle">119 구급활동일지 <small>교육 실습용</small></h1>
         ${again ? `<p class="gnew">${exp.since ? `${fmt(exp.since)} 수업 코드로 바뀌었습니다.` : '수업 코드가 바뀌었습니다.'} 새 코드를 입력하세요.<br><small>작성하던 일지는 그대로 남아 있습니다.</small></p>` : ''}
         <label for="gateCode">수업 코드를 입력하세요</label>
-        <div class="grow">
+        <div class="gfield">
           <input id="gateCode" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-describedby="gateMsg">
           <button type="button" class="gshow" aria-label="코드 보이기" aria-pressed="false">👁</button>
         </div>

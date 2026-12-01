@@ -390,7 +390,18 @@ function fitPreview() {
 function printSheet() {
   $('#printHost').innerHTML = EMS.buildSheet(collect());
   const imgs = $$('#printHost img');
-  Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))).then(() => window.print());
+  // 미리보기 창이 열린 채 인쇄하면 창 뒤의 어두운 막(backdrop)이 PDF에 검게 찍힘 → 창을 닫고 인쇄한 뒤 다시 엶
+  const pv = $('#previewDlg'), reopen = pv.open;
+  Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))).then(() => {
+    if (reopen) pv.close();
+    document.documentElement.classList.add('printing');
+    const done = () => {
+      document.documentElement.classList.remove('printing');
+      if (reopen && !pv.open) { pv.showModal(); fitPreview(); }
+    };
+    window.addEventListener('afterprint', done, { once: true });
+    setTimeout(() => window.print(), 50);
+  });
 }
 
 /* ───────── 가상 주민번호 · 템플릿 ───────── */

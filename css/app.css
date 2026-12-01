@@ -201,7 +201,7 @@ html.locked body > *:not(#gate) { display: none !important; }
 #gate h1 { margin: 0 0 8px; font-size: 22px; font-weight: 900; }
 #gate h1 small { display: block; font-size: 14px; color: var(--muted); font-weight: 700; margin-top: 2px; }
 #gate label { font-weight: 800; font-size: 16px; text-align: left; }
-.grow { display: flex; gap: 8px; }
+.gfield { display: flex; gap: 8px; }
 #gateCode { flex: 1; min-width: 0; min-height: var(--tap); border-radius: 12px; border: 2px solid var(--line-strong); background: var(--surface2); padding: 10px 14px; font-size: 20px; letter-spacing: 2px; }
 .gshow { flex: none; width: var(--tap); border-radius: 12px; border: 2px solid var(--line-strong); background: var(--surface2); font-size: 20px; }
 .gshow[aria-pressed="true"] { border-color: var(--focus); }
