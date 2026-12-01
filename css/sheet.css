@@ -50,7 +50,9 @@ table.vit small { font-weight: 500; font-size: 6.8pt; }
 
 @media print {
   @page { size: A4 portrait; margin: 0; }
-  html, body { background: #fff !important; color-scheme: light; }
+  /* 휴대폰 브라우저의 「자동 다크 모드」가 일지를 어둡게 칠하지 못하게 함 (only light) */
+  html, body, #printHost, .sheet { background: #fff !important; color-scheme: only light !important; forced-color-adjust: none; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   ::backdrop, dialog::backdrop { display: none !important; background: transparent !important; }
   dialog { display: none !important; }
   body > *:not(#printHost) { display: none !important; }
