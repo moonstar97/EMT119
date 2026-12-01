@@ -387,27 +387,6 @@ function fitPreview() {
   const z = Math.min(1, (host.clientWidth - 8) / sheet.offsetWidth);
   sheet.style.zoom = z;
 }
-/* PDF 파일로 바로 저장 — 인쇄 창을 거치지 않아 휴대폰 다크 모드에도 하얗게 나옴. 안 되는 브라우저면 인쇄 창으로 */
-let pdfBusy = false;
-async function savePdf() {
-  if (pdfBusy) return;
-  pdfBusy = true;
-  const btn = $('#pvPdf'), label = btn.textContent;
-  btn.disabled = true; btn.textContent = 'PDF 만드는 중…';
-  try {
-    const d = collect();
-    const blob = await EMS.sheetToPdf(EMS.buildSheet(d));
-    download(fileBase(d) + '.pdf', blob, 'application/pdf');
-    toast('PDF 파일을 저장했습니다 (다운로드 폴더)');
-  } catch (e) {
-    console.warn('PDF 직접 저장 실패 → 인쇄 창 사용', e);
-    toast('이 브라우저에서는 인쇄 창으로 저장합니다');
-    printSheet();
-  } finally {
-    pdfBusy = false; btn.disabled = false; btn.textContent = label;
-  }
-}
-
 function printSheet() {
   $('#printHost').innerHTML = EMS.buildSheet(collect());
   const imgs = $$('#printHost img');
@@ -526,9 +505,7 @@ function bind() {
     if (!confirm(`"${r?.data?.studentName || '작성자 없음'} · ${r?.data?.chiefComplaint || ''}" 일지를 삭제할까요? 되돌릴 수 없습니다.`)) return;
     saveRecords(all.filter(x => x.id !== del.dataset.del)); updateCount(); renderList(); toast('삭제했습니다');
   });
-  $('#pvPrint').onclick = printSheet;
-  $('#pvPdf').onclick = savePdf;
-  $('#pvSave').onclick = saveRecord;
+  $('#pvPrint').onclick = printSheet;  $('#pvSave').onclick = saveRecord;
   $('#pvClose').onclick = () => $('#previewDlg').close();
   $('#pvIssues').addEventListener('click', e => {
     const j = e.target.closest('[data-jump]'); if (!j) return;
