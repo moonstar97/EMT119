@@ -89,8 +89,7 @@ EMS.STEPS = [
     ]},
  ]},
 
- { id: 'patient', tab: '환자정보', title: '환자 정보', notice: true,
-   desc: '모든 인적사항은 실습용 가상 정보로 작성합니다.',
+ { id: 'patient', tab: '환자정보', title: '환자 정보', desc: '',
    cards: [
     { title: '인적 사항', fields: [
       { id: 'ptName', label: '성명', type: 'text', required: true, placeholder: '환자A 또는 홍○○' },
@@ -231,7 +230,7 @@ EMS.STEPS = [
       { id: 'driver', label: '운전 대원', type: 'text', placeholder: '박○○' },
     ]},
     { title: '환자 인계', fields: [
-      { id: 'receiverRole', label: '인계자', type: 'radio', big: true, options: ['의사', '간호사'] },
+      { id: 'receiverRole', label: '인계자', type: 'radio', big: true, options: ['의사', '간호사', '응급구조사'] },
       { id: 'receiverName', label: '인계자 성명', type: 'text', placeholder: '○○○' },
       { id: '_sign', label: '인계자 서명', type: 'signature', wide: true },
     ]},

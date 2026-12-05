@@ -107,7 +107,7 @@ function render() {
   $('#stepTabs').innerHTML = STEPS.map((s, i) =>
     `<button type="button" class="steptab" data-go="${i}"><span class="dot" id="dot_${s.id}"></span><span class="n">${i + 1}</span><span class="t">${s.tab}</span></button>`).join('');
   $('#form').innerHTML = STEPS.map((s, si) => `<section class="step" data-step="${s.id}" aria-labelledby="h_${s.id}">
-      <h2 id="h_${s.id}"><span class="stepno">STEP ${si + 1}</span>${s.title}</h2><p class="desc">${s.desc}</p>
+      <h2 id="h_${s.id}"><span class="stepno">STEP ${si + 1}</span>${s.title}</h2>${s.desc ? `<p class="desc">${s.desc}</p>` : ''}
       ${s.notice ? noticeHTML() : ''}
       ${s.cards.map((c, ci) => `<div class="card" id="card_${si}_${ci}"><h3>${c.title}</h3><div class="grid">${c.fields.map(fieldHTML).join('')}</div></div>`).join('')}
     </section>`).join('');
@@ -187,18 +187,12 @@ function refresh() {
   const g = gcsTotal(d), b = $('#gcsBadge');
   if (g) {
     const t = g[0] + g[1] + g[2];
-    const lv = t <= 8 ? ['severe', '중증 (≤8)'] : t <= 12 ? ['moderate', '중등도 (9–12)'] : ['mild', '경증 (13–15)'];
-    b.className = 'gcsbadge ' + lv[0];
-    b.innerHTML = `GCS <b>${t}</b><small>E${g[0]} V${g[1]} M${g[2]} · ${lv[1]}</small>`;
+    b.className = 'gcsbadge';
+    b.innerHTML = `GCS <b>${t}</b><small>E${g[0]} V${g[1]} M${g[2]}</small>`;
   } else { b.className = 'gcsbadge'; b.innerHTML = 'GCS <b>–</b><small>세 항목을 모두 선택하세요</small>'; }
   // 소요시간
   const durs = [['출동→현장 도착', 'tDispatch', 'tArrive'], ['현장 활동', 'tArrive', 'tDepart'], ['이송 소요', 'tDepart', 'tHospital'], ['신고→병원 도착', 'tCall', 'tHospital']];
   $('#durs').innerHTML = durs.map(([t, a, c]) => { const m = minutes(d[a], d[c]); return `<span class="dur">${t}<b>${m == null ? '–' : m + '분'}</b></span>`; }).join('');
-  // 활력징후 이상값
-  $$('td[data-abn]').forEach(td => {
-    const c = VITALS.find(x => x.k === td.dataset.abn), val = parseFloat($('input', td).value);
-    td.classList.toggle('abn', !isNaN(val) && c.abn(val));
-  });
   // 주민번호 숫자만
   ['rrnFront', 'rrnSex'].forEach(k => { const el = $('#f_' + k); if (/\D/.test(el.value)) el.value = el.value.replace(/\D/g, ''); });
   $('#sigPh').hidden = !!(sig && sig.value);

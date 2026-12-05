@@ -26,8 +26,7 @@ window.EMS = window.EMS || {};
     const T = EMS.TIMES;
     const vit = n => EMS.VITALS.map(c => {
       const val = d[`v${n}_${c.k}`];
-      const abn = c.abn && val !== '' && val != null && c.abn(parseFloat(val));
-      return `<td class="${abn ? 'abn' : ''}">${v(val)}</td>`;
+      return `<td>${v(val)}</td>`;
     }).join('');
     const age = d.ptAge ? `${esc(d.ptAge)}${esc(d.ptAgeUnit || '세')}` : '';
     const rrn = d.rrnFront ? `${esc(d.rrnFront)}-${esc(d.rrnSex || '*')}******` : '';
@@ -106,7 +105,7 @@ window.EMS = window.EMS || {};
   </table>
 
   <table class="sh sign">
-    <tr><th>1급 응급구조사</th><th>2급 응급구조사</th><th>운전 대원</th><th>인계자 (${boxes(['의사', '간호사'], d.receiverRole)})</th><th>인계자 서명</th></tr>
+    <tr><th>1급 응급구조사</th><th>2급 응급구조사</th><th>운전 대원</th><th>인계자 (${boxes(['의사', '간호사', '응급구조사'], d.receiverRole)})</th><th>인계자 서명</th></tr>
     <tr><td>${v(d.crew1)}</td><td>${v(d.crew2)}</td><td>${v(d.driver)}</td><td>${v(d.receiverName)}</td>
         <td class="sigcell">${d.signature ? `<img src="${d.signature}" alt="인계자 서명">` : ''}</td></tr>
   </table>
