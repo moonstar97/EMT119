@@ -139,7 +139,7 @@ EMS.STEPS = [
  ]},
 
  { id: 'assess', tab: '환자평가', title: '환자 평가 (바이탈)',
-   desc: 'GCS 세 항목을 모두 고르면 총점이 자동 계산됩니다. 활력징후의 빨간 칸은 주의 범위입니다.',
+   desc: '',
    cards: [
     { title: '의식 상태', fields: [
       { id: 'avpu', label: 'AVPU', type: 'radio', required: true, big: true, wide: true, options: ['A', 'V', 'P', 'U'], hint: 'A 명료 · V 언어반응 · P 통증반응 · U 무반응' },
@@ -223,6 +223,7 @@ EMS.STEPS = [
       { id: 'noTxEtc', label: '미이송 사유 상세', type: 'text', show: d => d.transported === '미이송' },
       { id: 'retransfer', label: '재이송', type: 'radio', options: ['없음', '있음'], show: d => d.transported === '이송' },
       { id: 'reTxReason', label: '재이송 사유', type: 'radio', wide: true, options: EMS.OPT.reTx, show: d => d.transported === '이송' && d.retransfer === '있음' },
+      { id: 'reTxEtc', label: '재이송 기타 사유', type: 'text', wide: true, placeholder: '사유를 적으세요', show: d => d.transported === '이송' && d.retransfer === '있음' && d.reTxReason === '기타' },
     ]},
     { title: '출동 대원', fields: [
       { id: 'crew1', label: '1급 응급구조사', type: 'text', placeholder: '김○○' },

@@ -1,7 +1,7 @@
 /* 오프라인 실행용 서비스 워커
    인터넷이 되면 항상 최신 파일을 받고, 안 되면 저장해 둔 파일로 실행합니다.
    파일을 새로 추가하면 FILES 목록에 넣고 VERSION 숫자를 올려 주세요. */
-const VERSION = 'ems119-v11';
+const VERSION = 'ems119-v12';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './css/app.css', './css/sheet.css',

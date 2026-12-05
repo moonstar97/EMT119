@@ -84,7 +84,7 @@ function fieldHTML(f) {
             ? `<td><div class="withbtn"><input type="time" id="f_${id}" data-f="${id}" aria-label="${n}차 측정 시각">${nowBtn(id, n + '차 측정')}</div></td>`
             : `<td data-abn="${v.k}"><input type="number" inputmode="decimal" step="${v.step || '1'}" min="0" id="f_${id}" data-f="${id}" aria-label="${n}차 ${v.t} ${v.u || ''}"></td>`;
         }).join('') + `</tr>`).join('') +
-        `</tbody></table></div><span class="hint">빨간 칸 = 성인 기준 주의 범위 (학습 참고용, 연령·상황에 따라 다름)</span>`; break;
+        `</tbody></table></div>`; break;
     case 'ktasHelper':
       c = `<div class="ktashelp"><button type="button" class="btn primary" id="btnKtas">🧭 Pre-KTAS 단계 찾기</button>
            <input type="hidden" data-f="ktasAge"><input type="hidden" data-f="ktasSymptom"><input type="hidden" data-f="ktasReason"></div>`; break;

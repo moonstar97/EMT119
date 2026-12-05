@@ -101,7 +101,7 @@ window.EMS = window.EMS || {};
       <td>${boxes(['이송', '미이송'], d.transported)} <span class="sp"></span><b class="lb">이송 병원</b>${v(d.hospital)}
         <span class="sp"></span><b class="lb">재이송</b>${boxes(['없음', '있음'], d.retransfer)}</td></tr>
     <tr><td><b class="lb">미이송 사유</b>${boxes(O.noTx, d.noTxReason, d.noTxEtc)}
-        <div><b class="lb">재이송 사유</b>${boxes(O.reTx, d.reTxReason)}</div></td></tr>
+        <div><b class="lb">재이송 사유</b>${boxes(O.reTx, d.reTxReason, d.reTxReason === '기타' ? d.reTxEtc : '')}</div></td></tr>
   </table>
 
   <table class="sh sign">
